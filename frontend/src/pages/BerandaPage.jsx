@@ -10,13 +10,14 @@ import {
   Users,
   MapPin,
   FileSpreadsheet,
+  LogIn,
 } from 'lucide-react'
 import KpiCards from '../components/KpiCards'
 import PopulationPyramid from '../components/PopulationPyramid'
 import EducationChart from '../components/EducationChart'
 import DonutChart from '../components/DonutChart'
 import Footer from '../components/Footer'
-import { catalogItems, getCombinedNews } from '../data/portalData'
+import { fetchBerita, fetchUmkm } from '../api'
 import logoSurabaya from '../assets/logo_surabaya.png'
 import logoBps from '../assets/logo_bps.png'
 import logoTelkom from '../assets/logo_telu_sby.png'
@@ -94,9 +95,10 @@ export default function BerandaPage({ isLight = false }) {
   const [loadingStats, setLoadingStats] = useState(true)
   const [usingFallback, setUsingFallback] = useState(false)
 
+  const [umkmItems, setUmkmItems] = useState([])
   const [umkmIndex, setUmkmIndex] = useState(0)
   const [newsIndex, setNewsIndex] = useState(0)
-  const [newsItems] = useState(() => getCombinedNews())
+  const [newsItems, setNewsItems] = useState([])
 
   useEffect(() => {
     let ignore = false
@@ -138,16 +140,28 @@ export default function BerandaPage({ isLight = false }) {
     }
   }, [])
 
+  useEffect(() => {
+    fetchUmkm().then((items) => {
+      if (items.length > 0) setUmkmItems(items)
+    }).catch(() => {})
+  }, [])
+
+  useEffect(() => {
+    fetchBerita().then((items) => {
+      if (items.length > 0) setNewsItems(items)
+    }).catch(() => {})
+  }, [])
+
   const totalPenduduk = demografi?.Ringkasan?.[0]?.jumlah ?? 0
   const latestNews = newsItems.slice(0, MAX_PREVIEW_ITEMS)
 
   const handlePrevUmkm = () => {
-    if (!catalogItems.length) return
-    setUmkmIndex((prev) => (prev - 1 + catalogItems.length) % catalogItems.length)
+    if (!umkmItems.length) return
+    setUmkmIndex((prev) => (prev - 1 + umkmItems.length) % umkmItems.length)
   }
   const handleNextUmkm = () => {
-    if (!catalogItems.length) return
-    setUmkmIndex((prev) => (prev + 1) % catalogItems.length)
+    if (!umkmItems.length) return
+    setUmkmIndex((prev) => (prev + 1) % umkmItems.length)
   }
 
   const handlePrevNews = () => {
@@ -159,7 +173,7 @@ export default function BerandaPage({ isLight = false }) {
     setNewsIndex((prev) => (prev + 1) % latestNews.length)
   }
 
-  const visibleUmkm = getRollingWindow(catalogItems, umkmIndex, 4)
+  const visibleUmkm = getRollingWindow(umkmItems, umkmIndex, 4)
   const visibleNews = getRollingWindow(latestNews, newsIndex, 4)
 
   return (
@@ -208,6 +222,13 @@ export default function BerandaPage({ isLight = false }) {
                   className="inline-flex items-center gap-2 rounded-2xl border border-white/40 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-all hover:bg-white/20"
                 >
                   Berita Terkini
+                </Link>
+                <Link
+                  to="/login"
+                  className="inline-flex items-center gap-2 rounded-2xl border border-white/40 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-all hover:bg-white/20"
+                >
+                  <LogIn size={17} />
+                  Login Admin
                 </Link>
               </div>
             </div>
@@ -355,7 +376,7 @@ export default function BerandaPage({ isLight = false }) {
                   isLight ? 'text-slate-900' : 'text-white'
                 }`}
               >
-                {catalogItems.length}+{' '}
+                {umkmItems.length}+{' '}
                 <span
                   className={`text-sm font-normal ${
                     isLight ? 'text-slate-500' : 'text-gray-300'
@@ -736,7 +757,7 @@ export default function BerandaPage({ isLight = false }) {
 
           {/* Rolling Indicator Dots */}
           <div className="mt-6 flex items-center justify-center gap-2">
-            {catalogItems.map((item, idx) => (
+            {umkmItems.map((item, idx) => (
               <button
                 key={item.id}
                 type="button"

@@ -1,9 +1,16 @@
-import { useState } from 'react';
-import { catalogItems } from '../data/portalData';
+import { useEffect, useState } from 'react';
+import { fetchUmkm } from '../api';
 
 const KatalogUmkm = () => {
   const [selectedItem, setSelectedItem] = useState(null);
   const [activeImage, setActiveImage] = useState(null);
+  const [catalogItems, setCatalogItems] = useState([]);
+
+  useEffect(() => {
+    fetchUmkm().then((items) => {
+      if (items.length > 0) setCatalogItems(items)
+    }).catch(() => {});
+  }, []);
 
   const handleCardClick = (item) => {
     setSelectedItem(item);

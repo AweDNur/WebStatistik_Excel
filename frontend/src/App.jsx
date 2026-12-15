@@ -9,9 +9,10 @@ import {
 import BerandaPage from './pages/BerandaPage'
 import StatistikPage from './pages/StatistikPage'
 import BeritaPage from './pages/BeritaPage'
-import BeritaAdminPage from './pages/BeritaAdminPage'
 import logoSurabaya from './assets/logo_surabaya.png'
 import UmkmPage from './pages/UmkmPage'
+import AdminDashboardPage from './pages/AdminDashboardPage'
+import LoginPage from './pages/LoginPage'
 
 const THEME_STORAGE_KEY = 'beranda-theme-mode'
 
@@ -101,6 +102,26 @@ function Navbar({ isLight, onToggleTheme }) {
   )
 }
 
+function AppContent({ isBerandaLight, toggleBerandaTheme }) {
+  const location = useLocation()
+  const isAdminArea = location.pathname.startsWith('/admin-dashboard') || location.pathname === '/login'
+
+  return (
+    <>
+      {!isAdminArea && <Navbar isLight={isBerandaLight} onToggleTheme={toggleBerandaTheme} />}
+
+      <Routes>
+        <Route path="/" element={<BerandaPage isLight={isBerandaLight} />} />
+        <Route path="/beranda" element={<BerandaPage isLight={isBerandaLight} />} />
+        <Route path="/statistik" element={<StatistikPage />} />
+        <Route path="/berita" element={<BeritaPage />} />
+        <Route path="/admin-dashboard" element={<AdminDashboardPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/inovasi" element={<UmkmPage />} />
+      </Routes>
+    </>
+  )
+}
 
 export default function App() {
   const [isBerandaLight, setIsBerandaLight] = useState(() => {
@@ -125,17 +146,10 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <Navbar isLight={isBerandaLight} onToggleTheme={toggleBerandaTheme} />
-
-      {/* This is where the magic happens: mapping URLs to your Pages */}
-      <Routes>
-        <Route path="/" element={<BerandaPage isLight={isBerandaLight} />} />
-        <Route path="/beranda" element={<BerandaPage isLight={isBerandaLight} />} />
-        <Route path="/statistik" element={<StatistikPage />} />
-        <Route path="/berita" element={<BeritaPage />} />
-        <Route path="/berita-admin" element={<BeritaAdminPage />} />
-        <Route path="/inovasi" element={<UmkmPage />} />
-      </Routes>
+      <AppContent
+        isBerandaLight={isBerandaLight}
+        toggleBerandaTheme={toggleBerandaTheme}
+      />
     </BrowserRouter>
   )
 }

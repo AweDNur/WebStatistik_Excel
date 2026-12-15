@@ -1,9 +1,15 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Footer from '../components/Footer'
-import { getCombinedNews } from '../data/portalData'
+import { fetchBerita } from '../api'
 
 export default function BeritaPage() {
-  const [newsList] = useState(() => getCombinedNews())
+  const [newsList, setNewsList] = useState([])
+
+  useEffect(() => {
+    fetchBerita().then((items) => {
+      if (items.length > 0) setNewsList(items)
+    }).catch(() => {})
+  }, [])
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -31,8 +37,11 @@ export default function BeritaPage() {
                 Temukan berita, kegiatan, dan informasi terbaru untuk warga.
               </p>
             </div>
-            <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-              {newsList.map((item) => (
+            {newsList.length === 0 ? (
+              <p className="py-16 text-center font-semibold italic text-gray-400">Belum ada berita yang dipublikasikan.</p>
+            ) : (
+              <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+                {newsList.map((item) => (
                 <article key={item.id} className="flex min-h-[270px] flex-col overflow-hidden rounded-2xl border border-gray-700/50 bg-gray-800 shadow-xl">
                   {item.cover ? <img src={item.cover} alt="" className="h-44 w-full object-cover" /> : <div className="flex h-44 items-center justify-center bg-[#2d333b] text-5xl text-gray-500">📰</div>}
                   <div className="flex flex-1 flex-col p-5">
@@ -41,8 +50,9 @@ export default function BeritaPage() {
                     <p className="text-sm leading-relaxed text-gray-400">{item.excerpt}</p>
                   </div>
                 </article>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         </section>
       </main>

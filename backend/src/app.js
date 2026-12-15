@@ -3,8 +3,11 @@ require('dotenv').config()
 
 const express = require('express')
 const cors = require('cors')
+const path = require('path')
 const pool = require('./config/database')
 const excelRoutes = require('./routes/excelRoutes')
+const authRoutes = require('./routes/authRoutes')
+const contentRoutes = require('./routes/contentRoutes')
 
 const app = express()
 
@@ -13,6 +16,7 @@ app.use(cors({
 }))
 
 app.use(express.json())
+app.use('/uploads', express.static(path.join(__dirname, '../uploads')))
 
 app.get('/api/health', async (req, res) => {
   try {
@@ -31,6 +35,8 @@ app.get('/api/health', async (req, res) => {
 })
 
 app.use('/api/excel', excelRoutes)
+app.use('/api/auth', authRoutes)
+app.use('/api/content', contentRoutes)
 
 app.use((error, req, res, next) => {
   res.status(400).json({

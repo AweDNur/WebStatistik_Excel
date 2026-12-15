@@ -1,0 +1,57 @@
+CREATE DATABASE IF NOT EXISTS desa_cantik
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE desa_cantik;
+
+CREATE TABLE IF NOT EXISTS users (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  email VARCHAR(190) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  role ENUM('admin') NOT NULL DEFAULT 'admin',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS umkm (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(180) NOT NULL,
+  category VARCHAR(120) NULL,
+  description TEXT NOT NULL,
+  image_url VARCHAR(500) NULL,
+  gallery_json JSON NULL,
+  created_by BIGINT UNSIGNED NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_umkm_created_by FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL,
+  INDEX idx_umkm_category (category)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS berita (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(220) NOT NULL,
+  slug VARCHAR(240) NOT NULL UNIQUE,
+  category VARCHAR(120) NULL,
+  excerpt TEXT NULL,
+  content LONGTEXT NOT NULL,
+  cover_url VARCHAR(500) NULL,
+  document_url VARCHAR(500) NULL,
+  status ENUM('draft', 'published') NOT NULL DEFAULT 'draft',
+  published_at DATETIME NULL,
+  created_by BIGINT UNSIGNED NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_berita_created_by FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL,
+  INDEX idx_berita_status_date (status, published_at)
+) ENGINE=InnoDB;
+
+-- Password awal: Admin123! (wajib diganti setelah login pertama).
+INSERT INTO users (name, email, password_hash, role)
+VALUES (
+  'Administrator',
+  'admin@desa-cantik.local',
+  'scrypt$8ee1fca142d6f125f771109db4994a7f$b67d52a1c71198ce1cb794f86fdf88b5bbdc1e32772ffd22c907a9702a8fd7e93d25e29ecb122c54c3cbf55ce32e89f554606c2c9041f01e4e0897595f0809d8',
+  'admin'
+)
+ON DUPLICATE KEY UPDATE email = VALUES(email);
